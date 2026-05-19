@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Detective Math Chronicles</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #111827;
+      color: white;
+      font-family: monospace;
+      overflow: hidden;
+    }
+
+    #hud {
+      width: 100%;
+      background: #2b1d1d;
+      border-bottom: 4px solid #8b1e3f;
+      padding: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      z-index: 100;
+      position: fixed;
+      top: 0;
+      left: 0;
+    }
+
+    #title h1 {
+      color: #f1d2b6;
+      font-size: 28px;
+    }
+
+    #stats {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      font-size: 18px;
+    }
+
+    #game {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background:
+        linear-gradient(to bottom, #0f172a 0%, #1e3a5f 50%, #2b1d1d 100%);
+    }
+
+    #city {
+      position: absolute;
+      bottom: 100px;
+      width: 100%;
+      height: 300px;
+      opacity: 0.95;
+      transition: 1s;
+      background-size: cover;
+      background-position: center;
+      overflow: hidden;
+    }
+
+    #city::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        repeating-linear-gradient(
+          to right,
+          rgba(255,255,255,0.08) 0px,
+          rgba(255,255,255,0.08) 2px,
+          transparent 2px,
+          transparent 80px
+        );
+      opacity: 0.4;
+    }
+
+    #city::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at top, rgba(255,255,255,0.15), transparent 60%);
+      pointer-events: none;
+    }
+
+    .predio {
+      position: absolute;
+      bottom: 0;
+      width: 90px;
+      background: #111827;
+      border-top: 4px solid rgba(255,255,255,0.2);
+      box-shadow: 0 0 20px rgba(0,0,0,0.7);
+    }
+
+    .janela {
+      position: absolute;
+      width: 10px;
+      height: 14px;
+      background: #ffe082;
+      box-shadow: 0 0 10px rgba(255,224,130,0.8);
+    }
+
+    .poste {
+      position: absolute;
+      bottom: 90px;
+      width: 8px;
+      height: 120px;
+      background: #374151;
+    }
+
+    .poste::before {
+      content: '';
+      position: absolute;
+      top: -8px;
+      left: -12px;
+      width: 30px;
+      height: 30px;
+      background: rgba(255,255,180,0.7);
+      border-radius: 50%;
+      box-shadow: 0 0 40px rgba(255,255,180,0.9);
+    }
+
+    .neon-sign {
+      position: absolute;
+      padding: 8px 16px;
+      border: 2px solid #ec4899;
+      color: #fff;
+      background: rgba(0,0,0,0.5);
+      font-size: 20px;
+      box-shadow: 0 0 20px #ec4899;
+      animation: neonPulse 1.5s infinite alternate;
+    }
+
+    @keyframes neonPulse {
+      from {
+        opacity: 0.7;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
+    .carro {
+      position: absolute;
+      bottom: 20px;
+      width: 100px;
+      height: 40px;
+      background: #7c3aed;
+      border-radius: 12px;
+      animation: carroMove 10s linear infinite;
+      box-shadow: 0 0 25px rgba(124,58,237,0.9);
+    }
+
+    .carro::before,
+    .carro::after {
+      content: '';
+      position: absolute;
+      bottom: -10px;
+      width: 20px;
+      height: 20px;
+      background: black;
+      border-radius: 50%;
+    }
+
+    .carro::before {
+      left: 10px;
+    }
+
+    .carro::after {
+      right: 10px;
+    }
+
+    @keyframes carroMove {
+      from {
+        left: -150px;
+      }
+      to {
+        left: 110%;
+      }
+    }
+
+    .lua {
+      position: absolute;
+      top: 40px;
+      right: 120px;
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background: rgba(255,255,220,0.9);
+      box-shadow: 0 0 80px rgba(255,255,220,0.8);
+    }
+
+    .neblina {
+      position: absolute;
+      bottom: 40px;
+      width: 200%;
+      height: 80px;
+      background: rgba(255,255,255,0.06);
+      filter: blur(12px);
+      animation: fogMove 18s linear infinite;
+    }
+
+    @keyframes fogMove {
+      from {
+        transform: translateX(-20%);
+      }
+      to {
+        transform: translateX(0%);
+      }
+    }
+
+    .cidade-noir {
+      background:
+        repeating-linear-gradient(
+          to right,
+          #111827 0px,
+          #111827 40px,
+          #1f2937 40px,
+          #1f2937 70px
+        );
+    }
+
+    .cidade-neon {
+      background:
+        linear-gradient(to top, #0f172a, #312e81, #7c3aed);
+    }
+
+    .cidade-industrial {
+      background:
+        linear-gradient(to top, #1f2937, #374151, #6b7280);
+    }
+
+    .cidade-porto {
+      background:
+        linear-gradient(to top, #082f49, #0f766e, #164e63);
+    }
+
+    .cidade-luxo {
+      background:
+        linear-gradient(to top, #3f1d2e, #7e22ce, #ec4899);
+    }
+
+    .cidade-final {
+      background:
+        linear-gradient(to top, #000000, #450a0a, #991b1b);
+    }
+
+    #floor {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      height: 90px;
+      background: #4b2e2e;
+      border-top: 4px solid #8b1e3f;
+    }
+
+    .rain {
+      position: absolute;
+      width: 2px;
+      height: 20px;
+      background: rgba(255,255,255,0.4);
+      animation: rain 0.6s linear infinite;
+    }
+
+    @keyframes rain {
+      from {
+        transform: translateY(-100px);
+      }
+      to {
+        transform: translateY(100vh);
+      }
+    }
+
+    #player {
+      position: absolute;
+      width: 52px;
+      height: 72px;
+      background: #8b1e3f;
+      border: 3px solid white;
+      border-radius: 8px;
+      bottom: 90px;
+      left: 80px;
+      transition: transform 0.1s;
+      box-shadow: 0 0 20px rgba(255,0,0,0.8);
+      z-index: 10;
+    }
+
+    #player::before {
+      content: "🕵️";
+      position: absolute;
+      font-size: 38px;
+      top: 12px;
+      left: 6px;
+    }
+
+    #npc {
+      position: absolute;
+      width: 52px;
+      height: 72px;
+      background: #1e293b;
+      border: 3px solid white;
+      border-radius: 8px;
+      bottom: 90px;
+      right: 220px;
+      box-shadow: 0 0 20px rgba(0,0,255,0.8);
+      animation: npcMove 1s infinite alternate;
+    }
+
+    #npc::before {
+      content: "🕴️";
+      position: absolute;
+      font-size: 36px;
+      top: 14px;
+      left: 8px;
+    }
+
+    @keyframes npcMove {
+      from {
+        transform: translateX(0px);
+      }
+      to {
+        transform: translateX(10px);
+      }
+    }
+
+    #dialog {
+      position: absolute;
+      top: 110px;
+      left: 30px;
+      width: 360px;
+      background: rgba(0,0,0,0.8);
+      border: 3px solid #8b1e3f;
+      padding: 18px;
+      border-radius: 20px;
+      color: #f1d2b6;
+      font-size: 18px;
+      z-index: 20;
+    }
+
+    #casePanel {
+      position: absolute;
+      top: 110px;
+      right: 30px;
+      width: 360px;
+      background: rgba(25,15,15,0.95);
+      border: 3px solid #8b1e3f;
+      border-radius: 20px;
+      padding: 20px;
+      z-index: 20;
+    }
+
+    #casePanel h2 {
+      color: #f1d2b6;
+      margin-bottom: 16px;
+      font-size: 28px;
+    }
+
+    #question {
+      margin: 18px 0;
+      color: #ffe08a;
+      font-size: 20px;
+      line-height: 1.5;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px;
+      background: #111827;
+      border: 2px solid #8b1e3f;
+      color: white;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      font-size: 18px;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: 0.2s;
+    }
+
+    #attackBtn {
+      background: #1e3a5f;
+      color: white;
+    }
+
+    #solveBtn {
+      background: #8b1e3f;
+      color: white;
+    }
+
+    button:hover {
+      transform: scale(1.03);
+    }
+
+    #inventory {
+      position: absolute;
+      bottom: 20px;
+      left: 20px;
+      width: 340px;
+      background: rgba(25,15,15,0.95);
+      border: 3px solid #8b1e3f;
+      border-radius: 20px;
+      padding: 18px;
+    }
+
+    #inventory h3 {
+      color: #f1d2b6;
+      margin-bottom: 12px;
+      font-size: 24px;
+    }
+
+    #items {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .item {
+      background: #111827;
+      border: 2px solid #8b1e3f;
+      border-radius: 10px;
+      padding: 10px;
+    }
+
+    #victory {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.9);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+    }
+
+    #victoryBox {
+      background: #2b1d1d;
+      border: 4px solid #8b1e3f;
+      border-radius: 30px;
+      padding: 50px;
+      text-align: center;
+    }
+
+    #victoryBox h1 {
+      color: #f1d2b6;
+      font-size: 54px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 900px) {
+      #casePanel {
+        width: 90%;
+        left: 5%;
+        right: 5%;
+        top: auto;
+        bottom: 120px;
+      }
+
+      #dialog {
+        width: 90%;
+      }
+
+      #inventory {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="hud">
+    <div id="title">
+      <h1>Detective Math Chronicles</h1>
+      <p>Resolva mistérios usando matemática</p>
+    </div>
+
+    <div id="stats">
+      <div>❤️ <span id="vidas">3</span></div>
+      <div>⭐ XP <span id="xp">0</span></div>
+      <div>🏆 <span id="rank">Iniciante</span></div>
+      <div>⚡ <span id="energia">100</span>%</div>
+      <div>👣 <span id="passos">0</span></div>
+      <div>🗺️ Fase <span id="faseAtual">1</span>/21</div>
+    </div>
+  </div>
+
+  <div id="game">
+    <div id="city" class="cidade-noir">
+      <div class="lua"></div>
+
+      <div class="predio" style="left:40px;height:180px;">
+        <div class="janela" style="top:20px;left:15px"></div>
+        <div class="janela" style="top:50px;left:15px"></div>
+        <div class="janela" style="top:80px;left:15px"></div>
+        <div class="janela" style="top:20px;right:15px"></div>
+        <div class="janela" style="top:50px;right:15px"></div>
+      </div>
+
+      <div class="predio" style="left:180px;height:240px;background:#1e293b;">
+        <div class="janela" style="top:30px;left:20px"></div>
+        <div class="janela" style="top:70px;left:20px"></div>
+        <div class="janela" style="top:110px;left:20px"></div>
+        <div class="janela" style="top:30px;right:20px"></div>
+        <div class="janela" style="top:70px;right:20px"></div>
+      </div>
+
+      <div class="predio" style="left:360px;height:210px;background:#0f172a;"></div>
+      <div class="predio" style="left:520px;height:260px;background:#312e81;"></div>
+      <div class="predio" style="left:720px;height:190px;background:#1f2937;"></div>
+      <div class="predio" style="left:900px;height:280px;background:#450a0a;"></div>
+
+      <div class="poste" style="left:140px"></div>
+      <div class="poste" style="left:640px"></div>
+      <div class="poste" style="left:1040px"></div>
+
+      <div class="neon-sign" style="top:60px;left:420px;">
+        DETECTIVE BAR
+      </div>
+
+      <div class="carro"></div>
+      <div class="neblina"></div>
+    </div>
+
+    <div id="mapName" style="
+      position:absolute;
+      top:90px;
+      left:50%;
+      transform:translateX(-50%);
+      background:rgba(0,0,0,0.7);
+      border:3px solid #8b1e3f;
+      padding:12px 30px;
+      border-radius:20px;
+      font-size:28px;
+      color:#f1d2b6;
+      z-index:50;
+      transition:0.4s;
+    ">
+      🌆 Distrito Noir
+    </div>
+    <div id="floor"></div>
+
+    <div id="dialog">
+      Detetive: Use as setas para explorar a cidade e pressione E perto do suspeito.
+    </div>
+
+    <div id="player"></div>
+    <div id="npc"></div>
+
+    <div id="casePanel">
+      <h2>🧩 Caso Atual</h2>
+
+      <p id="story">
+        Suspeito: O ladrão fugiu carregando sacolas misteriosas...
+      </p>
+
+      <div id="question">
+        O ladrão levou 28 notas de 100 reais e 44 notas de 50 reais. Qual o valor total roubado?
+      </div>
+
+      <input id="answer" placeholder="Digite sua resposta" />
+
+      <button id="attackBtn">⚔️ Interrogar Suspeito</button>
+      <button id="talkBtn">💬 Conversar</button>
+      <button id="solveBtn">Resolver Mistério</button>
+    </div>
+
+    <div id="inventory">
+      <h3>🎒 Inventário</h3>
+      <div id="items"></div>
+    </div>
+
+    <div id="victory">
+      <div id="victoryBox">
+        <h1>🏆 Vitória!</h1>
+        <p>Você resolveu todos os casos da cidade.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const fases = [
+      {
+        pergunta: 'O ladrão levou 28 notas de 100 reais e 44 notas de 50 reais. Qual o valor total roubado?',
+        resposta: '5000',
+        dialogo: 'Suspeito: O ladrão fugiu carregando sacolas misteriosas...'
+      },
+      {
+        pergunta: 'O trem percorreu 240 km em 4 horas. Qual era sua velocidade média?',
+        resposta: '60',
+        dialogo: 'Maquinista: Descubra a velocidade e encontrará o esconderijo...'
+      },
+      {
+        pergunta: 'O cientista misturou 18 ml de substância azul com 24 ml da vermelha. Quantos ml há no total?',
+        resposta: '42',
+        dialogo: 'Cientista: Apenas alguém inteligente recriará a fórmula secreta...'
+      },
+      {
+        pergunta: 'Um hacker digitou 125 códigos em 5 minutos. Quantos códigos por minuto?',
+        resposta: '25',
+        dialogo: 'Hacker: A senha está escondida na velocidade da invasão.'
+      },
+      {
+        pergunta: 'Um navio saiu às 18h e chegou às 2h da manhã. Quantas horas durou a viagem?',
+        resposta: '8',
+        dialogo: 'Capitão: A carga desapareceu durante a madrugada...'
+      },
+      {
+        pergunta: 'O relógio adianta 7 minutos por hora. Após 6 horas, quantos minutos estará adiantado?',
+        resposta: '42',
+        dialogo: 'Guardião: O segredo está escondido no tempo.'
+      },
+      {
+        pergunta: 'Uma quadrilha roubou 9 caixas com 35 joias cada. Quantas joias foram roubadas?',
+        resposta: '315',
+        dialogo: 'Investigador: O roubo foi maior do que imaginávamos.'
+      },
+      {
+        pergunta: 'Um carro percorreu 540 km usando 45 litros de combustível. Quantos km por litro?',
+        resposta: '12',
+        dialogo: 'Motorista: O fugitivo cruzou o estado rapidamente.'
+      },
+      {
+        pergunta: 'Um cofre possui 8 fileiras com 16 barras de ouro cada. Quantas barras existem?',
+        resposta: '128',
+        dialogo: 'Segurança: O tesouro ainda está escondido.'
+      },
+      {
+        pergunta: 'Um espião decifrou 84 códigos em 7 dias. Quantos códigos por dia?',
+        resposta: '12',
+        dialogo: 'Espião: Os documentos secretos desapareceram.'
+      },
+      {
+        pergunta: 'Um trem percorreu 720 km em 9 horas. Qual era sua velocidade média?',
+        resposta: '80',
+        dialogo: 'Maquinista: O suspeito escapou pelos trilhos.'
+      },
+      {
+        pergunta: 'Uma mala contém 14 pacotes com 25 diamantes cada. Quantos diamantes há?',
+        resposta: '350',
+        dialogo: 'Curador: O museu foi saqueado durante a noite.'
+      },
+      {
+        pergunta: 'Um computador processa 960 arquivos em 12 minutos. Quantos arquivos por minuto?',
+        resposta: '80',
+        dialogo: 'Analista: O sistema foi invadido remotamente.'
+      },
+      {
+        pergunta: 'Um detetive caminhou 18 km por dia durante 5 dias. Quantos km ele percorreu?',
+        resposta: '90',
+        dialogo: 'Detetive: A perseguição continua pela cidade.'
+      },
+      {
+        pergunta: 'Um cofre possui 15 gavetas com 18 documentos cada. Quantos documentos existem?',
+        resposta: '270',
+        dialogo: 'Arquivista: Os arquivos secretos sumiram.'
+      },
+      {
+        pergunta: 'Um ladrão roubou 48 notas de 200 reais. Quanto dinheiro foi roubado?',
+        resposta: '9600',
+        dialogo: 'Policial: O banco sofreu um grande golpe.'
+      },
+      {
+        pergunta: 'Uma embarcação levou 14 horas para percorrer 980 km. Qual era sua velocidade média?',
+        resposta: '70',
+        dialogo: 'Capitão: O suspeito fugiu pelo oceano.'
+      },
+      {
+        pergunta: 'Um hacker quebrou 144 senhas em 12 horas. Quantas senhas por hora?',
+        resposta: '12',
+        dialogo: 'Programador: O firewall foi destruído.'
+      },
+      {
+        pergunta: 'Um investigador encontrou 11 caixas com 11 pistas cada. Quantas pistas?',
+        resposta: '121',
+        dialogo: 'Investigador: Cada pista leva ao chefão.'
+      },
+      {
+        pergunta: 'Um satélite enviou 1500 sinais em 30 minutos. Quantos sinais por minuto?',
+        resposta: '50',
+        dialogo: 'Cientista: O sinal secreto foi interceptado.'
+      },
+      {
+        pergunta: 'Um vilão possui 4 cofres. Cada cofre contém 12 barras de ouro de 15 kg. Quantos kg de ouro existem no total?',
+        resposta: '720',
+        dialogo: 'Vilão: Nem mesmo o maior detetive resolverá este cálculo final!'
+      }
+    ];
+
+    let fase = 0;
+    let vidas = 3;
+    let xp = 0;
+    let energia = 100;
+    let passos = 0;
+
+    const player = document.getElementById('player');
+    const npc = document.getElementById('npc');
+
+    const vidasEl = document.getElementById('vidas');
+    const xpEl = document.getElementById('xp');
+    const energiaEl = document.getElementById('energia');
+    const passosEl = document.getElementById('passos');
+    const rankEl = document.getElementById('rank');
+    const faseAtualEl = document.getElementById('faseAtual');
+
+    const storyEl = document.getElementById('story');
+    const questionEl = document.getElementById('question');
+    const answerEl = document.getElementById('answer');
+
+    const itemsEl = document.getElementById('items');
+    const city = document.getElementById('city');
+    const mapName = document.getElementById('mapName');
+
+    let x = 80;
+    let y = 0;
+    let velocityY = 0;
+
+    const floor = 90;
+
+    const keys = {};
+
+    let dialogosNpc = [
+      'Suspeito: Acho que vi alguém correndo perto da estação...',
+      'Suspeito: O ladrão parecia nervoso e escondia documentos.',
+      'Suspeito: Existe um bunker secreto no porto da cidade.',
+      'Hacker: O código está escondido nos servidores.',
+      'Capitão: A carga desapareceu durante a tempestade.',
+      'Guardião: O relógio revela a verdade.',
+      'Investigador: Existem pistas escondidas nos becos.',
+      'Motorista: O suspeito cruzou a ponte principal.',
+      'Segurança: O ouro ainda está protegido.',
+      'Espião: Há documentos secretos na estação.',
+      'Maquinista: O trem levou o criminoso para longe.',
+      'Curador: As joias foram divididas.',
+      'Analista: O sistema detectou atividade suspeita.',
+      'Detetive: A perseguição está ficando perigosa.',
+      'Arquivista: Os arquivos revelam a conspiração.',
+      'Policial: A cidade está em alerta máximo.',
+      'Capitão: A embarcação está desaparecida.',
+      'Programador: O firewall caiu novamente.',
+      'Investigador: O chefão está próximo.',
+      'Cientista: O satélite detectou sinais estranhos.',
+      'Vilão: Você chegou longe demais, detetive.'
+    ];
+
+    let npcInteragindo = false;
+
+    const mapas = [
+      {
+        nome: '🌆 Distrito Noir',
+        classe: 'cidade-noir'
+      },
+      {
+        nome: '🌃 Cidade Neon',
+        classe: 'cidade-neon'
+      },
+      {
+        nome: '🏭 Zona Industrial',
+        classe: 'cidade-industrial'
+      },
+      {
+        nome: '⚓ Porto Sombrio',
+        classe: 'cidade-porto'
+      },
+      {
+        nome: '💎 Distrito Luxo',
+        classe: 'cidade-luxo'
+      },
+      {
+        nome: '🔥 Fortaleza Final',
+        classe: 'cidade-final'
+      }
+    ];
+
+    document.addEventListener('keydown', (e) => {
+      keys[e.key] = true;
+    });
+
+    document.addEventListener('keyup', (e) => {
+      keys[e.key] = false;
+    });
+
+    function updateHUD() {
+      vidasEl.innerText = vidas;
+      xpEl.innerText = xp;
+      energiaEl.innerText = Math.floor(energia);
+      passosEl.innerText = passos;
+      faseAtualEl.innerText = (fase + 1);
+
+      if (xp >= 150) {
+        rankEl.innerText = '👑 Lenda Matemática';
+      } else if (xp >= 80) {
+        rankEl.innerText = '🕵️ Detetive Mestre';
+      } else if (xp >= 40) {
+        rankEl.innerText = '🔍 Investigador Elite';
+      } else {
+        rankEl.innerText = '📘 Iniciante';
+      }
+    }
+
+    function updateGame() {
+      const npcRect = npc.getBoundingClientRect();
+      const playerRect = player.getBoundingClientRect();
+
+      const distancia = Math.abs(playerRect.left - npcRect.left);
+
+      if (distancia < 120) {
+        npc.style.boxShadow = '0 0 35px rgba(255,255,0,0.9)';
+
+        if (!npcInteragindo) {
+          document.getElementById('dialog').innerText =
+            '💬 Aperte E para conversar com o suspeito';
+        }
+
+        if (keys['e'] || keys['E']) {
+          npcInteragindo = true;
+
+          document.getElementById('dialog').innerText =
+            dialogosNpc[fase];
+
+          npc.style.transform = 'scale(1.1)';
+
+          setTimeout(() => {
+            npc.style.transform = 'scale(1)';
+          }, 300);
+        }
+      } else {
+        npc.style.boxShadow = '0 0 20px rgba(0,0,255,0.8)';
+        npcInteragindo = false;
+      }
+
+      if (keys['ArrowRight']) {
+        x += 6;
+        player.style.transform = 'scaleX(1)';
+        passos++;
+        energia = Math.max(0, energia - 0.03);
+      }
+
+      if (keys['ArrowLeft']) {
+        x -= 6;
+        player.style.transform = 'scaleX(-1)';
+        passos++;
+        energia = Math.max(0, energia - 0.03);
+      }
+
+      if (keys[' '] && y === 0) {
+        velocityY = 16;
+      }
+
+      y += velocityY;
+      velocityY -= 0.8;
+
+      if (y <= 0) {
+        y = 0;
+        velocityY = 0;
+      }
+
+      if (x < 0) x = 0;
+      if (x > window.innerWidth - 60) {
+        x = window.innerWidth - 60;
+      }
+
+      player.style.left = x + 'px';
+      player.style.bottom = (floor + y) + 'px';
+
+      updateHUD();
+
+      requestAnimationFrame(updateGame);
+    }
+
+    updateGame();
+
+    function atualizarFase() {
+      storyEl.innerText = fases[fase].dialogo;
+      questionEl.innerText = fases[fase].pergunta;
+      answerEl.value = '';
+
+      let mapaAtual;
+
+      if (fase < 4) {
+        mapaAtual = mapas[0];
+      } else if (fase < 8) {
+        mapaAtual = mapas[1];
+      } else if (fase < 12) {
+        mapaAtual = mapas[2];
+      } else if (fase < 16) {
+        mapaAtual = mapas[3];
+      } else if (fase < 20) {
+        mapaAtual = mapas[4];
+      } else {
+        mapaAtual = mapas[5];
+      }
+
+      city.className = mapaAtual.classe;
+      mapName.innerText = mapaAtual.nome;
+
+      mapName.style.transform = 'translateX(-50%) scale(1.2)';
+
+      setTimeout(() => {
+        mapName.style.transform = 'translateX(-50%) scale(1)';
+      }, 400);
+    }
+
+    document.getElementById('talkBtn').onclick = () => {
+      document.getElementById('dialog').innerText = dialogosNpc[fase];
+
+      npc.style.transform = 'scale(1.15)';
+
+      setTimeout(() => {
+        npc.style.transform = 'scale(1)';
+      }, 300);
+    };
+
+    document.getElementById('attackBtn').onclick = () => {
+      player.style.transform = 'scale(1.2)';
+
+      setTimeout(() => {
+        player.style.transform = 'scale(1)';
+      }, 200);
+
+      document.getElementById('dialog').innerText =
+        'Detetive: A polícia cercou toda a área!';
+    };
+
+    document.getElementById('solveBtn').onclick = () => {
+      const resposta = answerEl.value.trim().replace(',', '.');
+
+      if (resposta === fases[fase].resposta) {
+        xp += 10;
+        vidas += 1;
+        energia = Math.min(100, energia + 10);
+
+        const item = document.createElement('div');
+        item.className = 'item';
+        item.innerText = '📁 Pista da fase ' + (fase + 1);
+        itemsEl.appendChild(item);
+
+        fase++;
+
+        if (fase >= fases.length) {
+          document.getElementById('victory').style.display = 'flex';
+          return;
+        }
+
+        atualizarFase();
+
+        alert('Mistério resolvido! +10 XP');
+      } else {
+        vidas--;
+        alert('Resposta incorreta!');
+
+        if (vidas <= 0) {
+          alert('Game Over');
+          location.reload();
+        }
+      }
+    };
+
+    atualizarFase();
+
+    function criarChuva() {
+      for (let i = 0; i < 120; i++) {
+        const rain = document.createElement('div');
+        rain.className = 'rain';
+
+        rain.style.left = Math.random() * window.innerWidth + 'px';
+        rain.style.animationDuration = (0.3 + Math.random()) + 's';
+        rain.style.opacity = Math.random();
+
+        document.body.appendChild(rain);
+      }
+    }
+
+    criarChuva();
+  </script>
+
+</body>
+</html>
